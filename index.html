@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>La Qoffa</title>
+<title>T9adya</title>
 <meta name="theme-color" content="#F2EDE2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="La Qoffa">
+<meta name="apple-mobile-web-app-title" content="T9adya">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icone-180.png">
@@ -23,7 +23,7 @@
       <div class="marque">
         <img src="icone.svg" alt="" width="48" height="48">
         <div>
-          <h1>La Qoffa</h1>
+          <h1>T9adya</h1>
           <p>Qu'est-ce qu'il nous faut ?</p>
         </div>
       </div>
@@ -31,14 +31,9 @@
     </div>
     <nav class="onglets" role="tablist">
       <button role="tab" data-onglet="courses">Supermarché</button>
-      <button role="tab" data-onglet="l3trar">L3trar</button>
+      <button role="tab" data-onglet="lkhdar">Lkhdar</button>
+      <button role="tab" data-onglet="l3trar">L3tar</button>
     </nav>
-    <div id="filtres" class="filtres">
-      <button data-filtre="tout">Tout</button>
-      <button data-filtre="alimentaire">Alimentaire</button>
-      <button data-filtre="menage">Ménage</button>
-      <button data-filtre="choisis">Dans la qoffa</button>
-    </div>
   </header>
 
   <main>
@@ -49,7 +44,7 @@
   <footer class="barre">
     <div class="compte">
       <strong id="nombre">0</strong>
-      <span id="nombreTexte">produit dans la qoffa</span>
+      <span id="nombreTexte">produit dans la liste</span>
     </div>
     <button id="btnTermine" class="bouton plein">Terminé</button>
   </footer>
@@ -106,14 +101,6 @@
 
     <label for="champDetail">Précision (marque, taille…)</label>
     <input id="champDetail" maxlength="60" autocomplete="off">
-
-    <div id="blocCategorie">
-      <span class="titre-champ">Rayon</span>
-      <div class="choix">
-        <label><input type="radio" name="categorie" value="alimentaire" checked><span>Alimentaire</span></label>
-        <label><input type="radio" name="categorie" value="menage"><span>Ménage</span></label>
-      </div>
-    </div>
 
     <span class="titre-champ">Compter en</span>
     <div class="choix">

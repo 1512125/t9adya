@@ -65,7 +65,7 @@ header {
 
 .onglets {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   gap: 6px;
   margin-top: 16px;
   padding: 5px;
@@ -75,19 +75,7 @@ header {
 .onglets button { border: 0; background: none; border-radius: 999px; min-height: 46px; font-weight: 600; color: var(--gris); }
 .onglets button[aria-selected="true"] { background: var(--creme); color: var(--encre); box-shadow: 0 2px 8px rgba(61,74,67,.12); }
 
-.filtres { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 12px; }
-.filtres button {
-  white-space: nowrap;
-  border: 1.5px solid var(--trait);
-  background: var(--creme);
-  border-radius: 999px;
-  padding: 8px 15px;
-  min-height: 42px;
-  font-size: 16px;
-}
-.filtres button[aria-pressed="true"] { background: var(--brume); border-color: #B5C8CA; }
-
-main { padding: 6px 16px calc(120px + env(safe-area-inset-bottom)); }
+main { padding: 14px 16px calc(120px + env(safe-area-inset-bottom)); }
 
 .grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
 

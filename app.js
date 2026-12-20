@@ -3,14 +3,15 @@
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 const PRODUITS = window.PRODUITS || [];
-const CATEGORIES = ['alimentaire', 'menage', 'l3trar'];
-const TITRES = { alimentaire: 'Alimentaire', menage: 'Ménage', l3trar: 'L3trar' };
+const CATEGORIES = ['alimentaire', 'menage', 'l3trar', 'lkhdar'];
+const BOUTIQUES = ['lkhdar', 'l3trar'];   // chacune a son onglet
+const TITRES = { alimentaire: 'Supermarché', l3trar: 'L3tar', lkhdar: 'Lkhdar' };
+const groupeDe = (c) => (c === 'menage' ? 'alimentaire' : c);
 
 // quantites : pièces, ou grammes pour les produits au kilo
 let quantites = {};
 let persos = [];
 let onglet = 'courses';
-let filtre = 'tout';
 
 /* ---------- Enregistrement (IndexedDB) ---------- */
 let base;
@@ -116,7 +117,6 @@ function carte(p) {
 // on remplace seulement la carte touchée, pour ne pas faire sauter la page
 function majCarte(p, bouton) {
   const ancienne = $(`.carte[data-id="${CSS.escape(p.id)}"]`);
-  if (filtre === 'choisis' && !quantites[p.id]) return dessiner();
   const neuve = carte(p);
   ancienne.replaceWith(neuve);
   const b = neuve.querySelector(bouton);
@@ -126,25 +126,18 @@ function majCarte(p, bouton) {
 
 function dessiner() {
   $$('[data-onglet]').forEach((b) => b.setAttribute('aria-selected', b.dataset.onglet === onglet));
-  $$('[data-filtre]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.filtre === filtre));
-  $('#filtres').hidden = onglet !== 'courses';
 
-  const liste = tous().filter((p) => {
-    if (onglet === 'l3trar') return p.categorie === 'l3trar';
-    if (p.categorie === 'l3trar') return false;
-    if (filtre === 'choisis') return quantites[p.id] > 0;
-    return filtre === 'tout' || p.categorie === filtre;
-  });
+  const liste = tous().filter((p) => (onglet === 'courses'
+    ? !BOUTIQUES.includes(p.categorie)
+    : p.categorie === onglet));
   const ajouter = el('button', { class: 'carte ajout', onclick: () => ouvrirProduit(null) },
     el('span', {}, el('b', { 'aria-hidden': true }, '+'), 'Ajouter un produit'));
   $('#grille').replaceChildren(...liste.map(carte), ajouter);
 
   const vide = $('#vide');
   vide.hidden = liste.length > 0;
-  vide.textContent = filtre === 'choisis' && onglet === 'courses'
-    ? "La qoffa est vide pour l'instant."
-    : onglet === 'l3trar'
-      ? "Rien chez L3trar pour l'instant. Ajoute ton premier produit."
+  vide.textContent = BOUTIQUES.includes(onglet)
+      ? `Rien chez ${TITRES[onglet]} pour l'instant. Ajoute ton premier produit.`
       : "Aucun produit ici pour l'instant.";
   majBarre();
 }
@@ -152,7 +145,7 @@ function dessiner() {
 function majBarre() {
   const n = choisis().length;
   $('#nombre').textContent = n;
-  $('#nombreTexte').textContent = (n > 1 ? 'produits' : 'produit') + ' dans la qoffa';
+  $('#nombreTexte').textContent = (n > 1 ? 'produits' : 'produit') + ' dans la liste';
   $('#btnTermine').disabled = !n;
 }
 
@@ -183,8 +176,8 @@ const articles = () => choisis().map((p) => ({
 
 function enTexte(liste) {
   const lignes = [];
-  for (const c of CATEGORIES) {
-    const groupe = liste.filter((a) => a.categorie === c);
+  for (const c of Object.keys(TITRES)) {
+    const groupe = liste.filter((a) => groupeDe(a.categorie) === c);
     if (!groupe.length) continue;
     if (lignes.length) lignes.push('');
     lignes.push(TITRES[c].toUpperCase());
@@ -256,8 +249,8 @@ async function afficherRecu(code) {
   try { coches = JSON.parse(localStorage.getItem(cle)) || []; } catch { /* rien */ }
 
   const blocs = [];
-  for (const c of CATEGORIES) {
-    const groupe = liste.map((a, i) => [a, i]).filter(([a]) => a.categorie === c);
+  for (const c of Object.keys(TITRES)) {
+    const groupe = liste.map((a, i) => [a, i]).filter(([a]) => groupeDe(a.categorie) === c);
     if (!groupe.length) continue;
     blocs.push(el('h3', {}, TITRES[c]));
     for (const [a, i] of groupe) {
@@ -294,11 +287,10 @@ function ouvrirProduit(p) {
   $('#titreProduit').textContent = p ? 'Modifier le produit' : 'Nouveau produit';
   $('#champProduit').value = p ? p.nom : '';
   $('#champDetail').value = p ? p.detail : '';
-  const categorie = p ? p.categorie : onglet === 'l3trar' ? 'l3trar' : filtre === 'menage' ? 'menage' : 'alimentaire';
-  $('#blocCategorie').hidden = categorie === 'l3trar';
+  // « alimentaire » est la clé interne de l'onglet Supermarché
+  const categorie = p ? p.categorie : BOUTIQUES.includes(onglet) ? onglet : 'alimentaire';
   f.dataset.categorie = categorie;
-  if (categorie !== 'l3trar') f.elements.categorie.value = categorie;
-  f.elements.unite.value = p ? p.unite : 'piece';
+  f.elements.unite.value = p ? p.unite : categorie === 'lkhdar' ? 'kg' : 'piece';   // les légumes se pèsent
   photo = p ? p.photo : null;
   montrerPhoto();
   $('#btnSupprimer').hidden = !p;
@@ -330,7 +322,7 @@ function enregistrerProduit(e) {
   const f = e.target;
   const nom = $('#champProduit').value.trim();
   if (!nom) return dire('Écris quel est le produit.');
-  const categorie = f.dataset.categorie === 'l3trar' ? 'l3trar' : f.elements.categorie.value;
+  const categorie = f.dataset.categorie;
   const unite = f.elements.unite.value;
   const infos = { nom, detail: $('#champDetail').value.trim(), categorie, unite, photo };
   if (enCours) {
@@ -340,8 +332,7 @@ function enregistrerProduit(e) {
   } else {
     const id = 'perso-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     persos.push({ id, ...infos });
-    quantites[id] = unite === 'kg' ? 250 : 1;   // un produit ajouté va directement dans la qoffa
-    if (categorie !== 'l3trar' && filtre !== 'tout' && filtre !== 'choisis') filtre = categorie;
+    quantites[id] = unite !== 'kg' ? 1 : categorie === 'lkhdar' ? 1000 : 250;   // un produit ajouté va directement dans la liste
   }
   ecrire('persos', persos);
   ecrire('quantites', quantites);
@@ -361,7 +352,6 @@ function confirmer(titre, texte, oui, action) {
 /* ---------- Démarrage ---------- */
 function brancher() {
   $$('[data-onglet]').forEach((b) => b.onclick = () => { onglet = b.dataset.onglet; dessiner(); });
-  $$('[data-filtre]').forEach((b) => b.onclick = () => { filtre = b.dataset.filtre; dessiner(); });
   $$('[data-fermer]').forEach((b) => b.onclick = () => b.closest('dialog').close());
 
   $('#btnTermine').onclick = terminer;
@@ -376,9 +366,8 @@ function brancher() {
     'Oui, tout remettre à zéro', () => {
       quantites = {};
       ecrire('quantites', quantites);
-      filtre = 'tout';
       dessiner();
-      dire('La qoffa est vide. Bravo !');
+      dire('La liste est vide. Bravo !');
     });
 
   $('#formProduit').onsubmit = enregistrerProduit;
