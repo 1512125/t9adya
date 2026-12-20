@@ -292,7 +292,7 @@ function ouvrirProduit(p) {
   const f = $('#formProduit');
   f.reset();
   $('#titreProduit').textContent = p ? 'Modifier le produit' : 'Nouveau produit';
-  $('#champNom').value = p ? p.nom : '';
+  $('#champProduit').value = p ? p.nom : '';
   $('#champDetail').value = p ? p.detail : '';
   const categorie = p ? p.categorie : onglet === 'l3trar' ? 'l3trar' : filtre === 'menage' ? 'menage' : 'alimentaire';
   $('#blocCategorie').hidden = categorie === 'l3trar';
@@ -328,8 +328,8 @@ async function reduire(fichier) {
 function enregistrerProduit(e) {
   e.preventDefault();
   const f = e.target;
-  const nom = $('#champNom').value.trim();
-  if (!nom) return dire('Écris le nom du produit.');
+  const nom = $('#champProduit').value.trim();
+  if (!nom) return dire('Écris quel est le produit.');
   const categorie = f.dataset.categorie === 'l3trar' ? 'l3trar' : f.elements.categorie.value;
   const unite = f.elements.unite.value;
   const infos = { nom, detail: $('#champDetail').value.trim(), categorie, unite, photo };
