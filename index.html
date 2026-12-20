@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La Qoffa</title>
+<meta name="theme-color" content="#F2EDE2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="La Qoffa">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Écran principal -->
+<div id="appli" hidden>
+  <header>
+    <div class="haut">
+      <div class="marque">
+        <img src="icone.svg" alt="" width="48" height="48">
+        <div>
+          <h1>La Qoffa</h1>
+          <p>Qu'est-ce qu'il nous faut ?</p>
+        </div>
+      </div>
+      <button id="btnFait" class="bouton doux">✓ J'ai fait les courses</button>
+    </div>
+    <nav class="onglets" role="tablist">
+      <button role="tab" data-onglet="courses">Supermarché</button>
+      <button role="tab" data-onglet="l3trar">L3trar</button>
+    </nav>
+    <div id="filtres" class="filtres">
+      <button data-filtre="tout">Tout</button>
+      <button data-filtre="alimentaire">Alimentaire</button>
+      <button data-filtre="menage">Ménage</button>
+      <button data-filtre="choisis">Dans la qoffa</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="vide" class="vide" hidden></div>
+    <div id="grille" class="grille"></div>
+  </main>
+
+  <footer class="barre">
+    <div class="compte">
+      <strong id="nombre">0</strong>
+      <span id="nombreTexte">produit dans la qoffa</span>
+    </div>
+    <button id="btnTermine" class="bouton plein">Terminé</button>
+  </footer>
+</div>
+
+<!-- Liste reçue par le lien -->
+<div id="recu" hidden>
+  <header>
+    <div class="marque">
+      <img src="icone.svg" alt="" width="48" height="48">
+      <div>
+        <h1>Liste de courses</h1>
+        <p id="recuInfo"></p>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div id="recuListe"></div>
+    <div class="actions">
+      <button id="recuNotes" class="bouton plein">Envoyer vers Notes</button>
+      <p class="aide">Dans Notes : sélectionne les lignes puis touche le bouton liste à cocher.</p>
+      <a class="bouton doux" href="./">Ouvrir l'application</a>
+    </div>
+  </main>
+</div>
+
+<!-- Terminé -->
+<dialog id="dlgTermine">
+  <h2>La liste est prête</h2>
+  <ul id="resume" class="resume"></ul>
+  <div class="actions">
+    <button id="btnPartager" class="bouton plein">Envoyer le lien</button>
+    <button id="btnCopier" class="bouton doux">Copier le lien</button>
+    <button id="btnNotes" class="bouton doux">Mettre dans Notes</button>
+    <p class="aide">Dans Notes : sélectionne les lignes puis touche le bouton liste à cocher.</p>
+    <input id="champLien" readonly hidden aria-label="Lien de la liste">
+    <button class="bouton texte" data-fermer>Continuer la liste</button>
+  </div>
+</dialog>
+
+<!-- Ajouter / modifier un produit -->
+<dialog id="dlgProduit">
+  <form id="formProduit">
+    <h2 id="titreProduit">Nouveau produit</h2>
+
+    <label class="photo" for="champPhoto">
+      <img id="apercu" alt="" hidden>
+      <span id="photoTexte">📷<br>Ajouter une photo</span>
+    </label>
+    <input id="champPhoto" type="file" accept="image/*" class="cache">
+
+    <label for="champNom">Nom du produit</label>
+    <input id="champNom" required maxlength="60" autocomplete="off">
+
+    <label for="champDetail">Précision (marque, taille…)</label>
+    <input id="champDetail" maxlength="60" autocomplete="off">
+
+    <div id="blocCategorie">
+      <span class="titre-champ">Rayon</span>
+      <div class="choix">
+        <label><input type="radio" name="categorie" value="alimentaire" checked><span>Alimentaire</span></label>
+        <label><input type="radio" name="categorie" value="menage"><span>Ménage</span></label>
+      </div>
+    </div>
+
+    <span class="titre-champ">Compter en</span>
+    <div class="choix">
+      <label><input type="radio" name="unite" value="piece" checked><span>Quantité</span></label>
+      <label><input type="radio" name="unite" value="kg"><span>Kilogramme</span></label>
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="bouton plein">Enregistrer</button>
+      <button type="button" class="bouton texte" data-fermer>Annuler</button>
+      <button type="button" id="btnSupprimer" class="bouton texte danger" hidden>Supprimer ce produit</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Confirmation -->
+<dialog id="dlgConfirme" class="petit">
+  <h2 id="confirmeTitre"></h2>
+  <p id="confirmeTexte"></p>
+  <div class="actions">
+    <button id="confirmeOui" class="bouton plein"></button>
+    <button class="bouton texte" data-fermer>Annuler</button>
+  </div>
+</dialog>
+
+<div id="message" role="status" aria-live="polite"></div>
+
+<script src="produits.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
